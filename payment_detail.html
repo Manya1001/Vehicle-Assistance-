@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Details - Vehicle Assistance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="payment-bg">
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand">🚗 Vehicle Assistance</a>
+            <ul class="navbar-nav">
+                <li><a href="/user_dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/payment_methods" class="nav-link">Back to Payment Methods</a></li>
+                <li><a href="/logout" class="nav-link">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Payment Details</h1>
+            <p>Complete your payment securely</p>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="card fade-in">
+            <h2 style="margin-bottom: 30px; color: #333;">
+                {% if method == 'cash' %}💵 Cash Payment
+                {% elif method == 'upi' %}📱 UPI Payment
+                {% elif method == 'card' %}💳 Card Payment
+                {% endif %}
+            </h2>
+
+            <form method="POST" action="/process_payment">
+                <input type="hidden" name="payment_method" value="{{ method }}">
+                <input type="hidden" name="request_id" value="{{ request.id }}">
+
+                <!-- Service Summary -->
+                <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 15px; margin-bottom: 30px;">
+                    <h3 style="color: #333; margin-bottom: 15px;">Order Summary</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div>
+                            <p style="color: #666; margin-bottom: 5px;">Service ID:</p>
+                            <p style="font-weight: bold; color: #333;">#{{ request.id }}</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; margin-bottom: 5px;">Service Type:</p>
+                            <p style="font-weight: bold; color: #333;">{{ request.problem }}</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; margin-bottom: 5px;">Amount:</p>
+                            <p style="font-weight: bold; color: #333; font-size: 1.5rem;">₹{{ request.cost }}</p>
+                        </div>
+                        <div>
+                            <p style="color: #666; margin-bottom: 5px;">Payment Method:</p>
+                            <p style="font-weight: bold; color: #333; text-transform: uppercase;">{{ method }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cash Payment Details -->
+                {% if method == 'cash' %}
+                <div style="background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%); padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                    <h3 style="color: #2e7d32; margin-bottom: 15px;">Cash Payment Instructions</h3>
+                    <ul style="color: #333; line-height: 1.8;">
+                        <li>Please keep the exact amount ready: <strong>₹{{ request.cost }}</strong></li>
+                        <li>Our service provider will collect payment after service completion</li>
+                        <li>You will receive a receipt via SMS and email</li>
+                        <li>Please verify the service provider's ID before payment</li>
+                    </ul>
+                    
+                    <div style="margin-top: 20px;">
+                        <label class="form-label">Confirm you understand cash payment terms</label>
+                        <input type="checkbox" name="cash_confirmation" required style="width: auto; margin-right: 10px;">
+                        <span style="color: #333;">I agree to pay ₹{{ request.cost }} in cash after service completion</span>
+                    </div>
+                </div>
+
+                <!-- UPI Payment Details -->
+                {% elif method == 'upi' %}
+                <div style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                    <h3 style="color: #f57c00; margin-bottom: 15px;">UPI Payment Details</h3>
+                    
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 10px; display: inline-block;">
+                            <p style="color: #666; margin-bottom: 10px;">Scan this QR Code</p>
+                            <div style="width: 200px; height: 200px; background: #f0f0f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+                                <span style="color: #666;">QR Code Placeholder</span>
+                            </div>
+                            <p style="color: #333; font-weight: bold; margin-top: 10px;">UPI ID: vehicleassist@ybl</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">UPI Transaction ID</label>
+                        <input type="text" name="upi_transaction_id" class="form-control" placeholder="Enter your UPI transaction ID" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">UPI Number (Optional)</label>
+                        <input type="text" name="upi_number" class="form-control" placeholder="Your UPI registered mobile number">
+                    </div>
+                </div>
+
+                <!-- Card Payment Details -->
+                {% elif method == 'card' %}
+                <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 20px; border-radius: 15px; margin-bottom: 20px;">
+                    <h3 style="color: #1976d2; margin-bottom: 15px;">Card Payment Details</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" name="cardholder_name" class="form-control" placeholder="Name on card" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" name="card_number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" name="expiry_date" class="form-control" placeholder="MM/YY" maxlength="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" name="cvv" class="form-control" placeholder="123" maxlength="3" required>
+                        </div>
+                    </div>
+
+                    <div style="background: #fff; padding: 15px; border-radius: 10px; margin-top: 20px;">
+                        <p style="color: #666; font-size: 12px; margin: 0;">
+                            🔒 Your card details are secure and encrypted. We never store your card information.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Contact Information -->
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Mobile Number</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="Your mobile number" required>
+                </div>
+
+                <!-- Submit Button -->
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn btn-success" style="padding: 15px 40px; font-size: 18px;">
+                        {% if method == 'cash' %}Confirm Cash Payment
+                        {% elif method == 'upi' %}Complete UPI Payment
+                        {% elif method == 'card' %}Pay ₹{{ request.cost }}
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Section -->
+        <div class="card fade-in" style="background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);">
+            <h3 style="color: #7b1fa2; margin-bottom: 15px;">💬 Need Help?</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <p style="font-weight: bold; color: #333; margin-bottom: 5px;">📞 Call Us</p>
+                    <p style="color: #666;">1800-VEHICLE</p>
+                </div>
+                <div>
+                    <p style="font-weight: bold; color: #333; margin-bottom: 5px;">💬 WhatsApp</p>
+                    <p style="color: #666;">+91 98765 43210</p>
+                </div>
+                <div>
+                    <p style="font-weight: bold; color: #333; margin-bottom: 5px;">📧 Email</p>
+                    <p style="color: #666;">support@vehicleassist.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Format card number input
+        document.addEventListener('DOMContentLoaded', function() {
+            const cardInput = document.querySelector('input[name="card_number"]');
+            if (cardInput) {
+                cardInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s/g, '');
+                    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                    e.target.value = formattedValue;
+                });
+            }
+
+            // Format expiry date
+            const expiryInput = document.querySelector('input[name="expiry_date"]');
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+                    }
+                    e.target.value = value;
+                });
+            }
+
+            // Only allow numbers for CVV
+            const cvvInput = document.querySelector('input[name="cvv"]');
+            if (cvvInput) {
+                cvvInput.addEventListener('input', function(e) {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            }
+
+            // Add animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

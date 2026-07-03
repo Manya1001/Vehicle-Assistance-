@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Status - Vehicle Assistance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-bg">
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand">🚗 Vehicle Assistance</a>
+            <ul class="navbar-nav">
+                <li><a href="/user_dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/status" class="nav-link">My Requests</a></li>
+                <li><a href="/logout" class="nav-link">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>🚗 Service Request Status</h1>
+            <p>Track your vehicle assistance requests</p>
+        </div>
+
+        <!-- Payment Alert -->
+        <div id="paymentAlert" style="display: none;" class="alert alert-warning">
+            <strong>⚠️ Payment Required:</strong> You have a completed service waiting for payment. 
+            <a href="/payment_methods" class="btn btn-primary" style="margin-left: 10px; padding: 8px 16px;">Pay Now</a>
+        </div>
+
+        <!-- Service Requests -->
+        {% if data %}
+            {% for request in data %}
+            <div class="card fade-in">
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
+                    <!-- Request Details -->
+                    <div>
+                        <h3 style="color: #333; margin-bottom: 15px;">{{ request[0] }}</h3>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                            <div>
+                                <p style="color: #666; margin-bottom: 5px;">Status:</p>
+                                {% if request[1] == 'Pending' %}
+                                    <span class="status-badge status-pending">Pending</span>
+                                {% elif request[1] == 'In Progress' %}
+                                    <span class="status-badge status-progress">In Progress</span>
+                                {% elif request[1] == 'Completed' %}
+                                    <span class="status-badge status-completed">Completed</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p style="color: #666; margin-bottom: 5px;">Cost:</p>
+                                <p style="font-weight: bold; color: #333; font-size: 1.2rem;">₹{{ request[2] }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Status-specific content -->
+                        {% if request[1] == 'Pending' %}
+                        <div style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <p style="color: #856404; margin: 0;">
+                                📍 Your request is being processed. Our service provider will be assigned shortly.
+                            </p>
+                        </div>
+                        {% elif request[1] == 'In Progress' %}
+                        <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <p style="color: #1565c0; margin: 0;">
+                                🔧 Our service provider is currently working on your vehicle. Service is in progress.
+                            </p>
+                        </div>
+                        {% elif request[1] == 'Completed' %}
+                        <div style="background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <p style="color: #2e7d32; margin: 0;">
+                                ✅ Service has been completed successfully!
+                            </p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions -->
+                    <div style="text-align: right;">
+                        {% if request[1] == 'Completed' %}
+                        <button onclick="makePayment()" class="btn btn-success pulse">
+                            💳 Pay Now
+                        </button>
+                        {% elif request[1] == 'In Progress' %}
+                        <button onclick="contactProvider()" class="btn btn-primary">
+                            📞 Contact Provider
+                        </button>
+                        {% else %}
+                        <button onclick="trackRequest()" class="btn btn-secondary">
+                            📍 Track Request
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Progress Timeline -->
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e1e8ed;">
+                    <h4 style="color: #333; margin-bottom: 15px;">📅 Service Timeline</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;">
+                        <div class="timeline-item" data-status="pending">
+                            <div style="text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa;">
+                                <div style="font-size: 1.5rem; margin-bottom: 5px;">📝</div>
+                                <p style="margin: 0; font-size: 12px; color: #666;">Request Submitted</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-status="assigned">
+                            <div style="text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa;">
+                                <div style="font-size: 1.5rem; margin-bottom: 5px;">👤</div>
+                                <p style="margin: 0; font-size: 12px; color: #666;">Provider Assigned</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-status="progress">
+                            <div style="text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa;">
+                                <div style="font-size: 1.5rem; margin-bottom: 5px;">🔧</div>
+                                <p style="margin: 0; font-size: 12px; color: #666;">In Progress</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-status="completed">
+                            <div style="text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa;">
+                                <div style="font-size: 1.5rem; margin-bottom: 5px;">✅</div>
+                                <p style="margin: 0; font-size: 12px; color: #666;">Completed</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item" data-status="paid">
+                            <div style="text-align: center; padding: 10px; border-radius: 10px; background: #f8f9fa;">
+                                <div style="font-size: 1.5rem; margin-bottom: 5px;">💳</div>
+                                <p style="margin: 0; font-size: 12px; color: #666;">Paid</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="card fade-in" style="text-align: center; padding: 40px;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">�</div>
+            <h3 style="color: #333; margin-bottom: 15px;">No Service Requests</h3>
+            <p style="color: #666; margin-bottom: 25px;">You haven't made any service requests yet.</p>
+            <a href="/user_dashboard" class="btn btn-primary">Make Your First Request</a>
+        </div>
+        {% endif %}
+
+        <!-- Help Section -->
+        <div class="card fade-in">
+            <h3 style="color: #333; margin-bottom: 15px;">💬 Need Help?</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📞</div>
+                    <h4 style="color: #333; margin-bottom: 5px;">Call Support</h4>
+                    <p style="color: #666; font-size: 14px;">1800-VEHICLE</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">💬</div>
+                    <h4 style="color: #333; margin-bottom: 5px;">Live Chat</h4>
+                    <p style="color: #666; font-size: 14px;">24/7 Online Support</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📧</div>
+                    <h4 style="color: #333; margin-bottom: 5px;">Email Support</h4>
+                    <p style="color: #666; font-size: 14px;">support@vehicleassist.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            checkPaymentStatus();
+            updateTimeline();
+            
+            // Add animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+
+        function checkPaymentStatus() {
+            fetch('/check_payment_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.show) {
+                        document.getElementById('paymentAlert').style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking payment status:', error);
+                });
+        }
+
+        function updateTimeline() {
+            // Update timeline based on current status
+            const currentStatus = '{{ data[0][1] if data else "None" }}';
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            let activeIndex = 0;
+            if (currentStatus === 'Pending') activeIndex = 0;
+            else if (currentStatus === 'In Progress') activeIndex = 2;
+            else if (currentStatus === 'Completed') activeIndex = 3;
+
+            timelineItems.forEach((item, index) => {
+                const div = item.querySelector('div');
+                if (index <= activeIndex) {
+                    div.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                    div.style.color = 'white';
+                    item.querySelector('p').style.color = 'white';
+                }
+            });
+        }
+
+        function makePayment() {
+            window.location.href = '/payment_methods';
+        }
+
+        function contactProvider() {
+            alert('Provider contact feature coming soon! Please call our helpline for immediate assistance.');
+        }
+
+        function trackRequest() {
+            alert('Live tracking feature coming soon! You will receive updates via SMS.');
+        }
+    </script>
+</body>
+</html>

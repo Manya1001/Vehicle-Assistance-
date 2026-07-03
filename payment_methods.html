@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Methods - Vehicle Assistance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="payment-bg">
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand">🚗 Vehicle Assistance</a>
+            <ul class="navbar-nav">
+                <li><a href="/user_dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/status" class="nav-link">Status</a></li>
+                <li><a href="/logout" class="nav-link">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Choose Payment Method</h1>
+            <p>Select your preferred payment option for {{ request.problem }} service</p>
+        </div>
+
+        <!-- Service Summary -->
+        <div class="card fade-in">
+            <h2 style="margin-bottom: 20px; color: #333;">Service Summary</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <p style="color: #666; margin-bottom: 5px;">Service Type:</p>
+                    <p style="font-weight: bold; color: #333;">{{ request.problem }}</p>
+                </div>
+                <div>
+                    <p style="color: #666; margin-bottom: 5px;">Total Amount:</p>
+                    <p style="font-weight: bold; color: #333; font-size: 1.5rem;">₹{{ request.cost }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Methods -->
+        <div class="card fade-in">
+            <h2 style="margin-bottom: 30px; color: #333; text-align: center;">Select Payment Method</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                <!-- Cash Payment -->
+                <div class="payment-method" onclick="selectPayment('cash')">
+                    <span class="payment-icon">💵</span>
+                    <h3>Cash Payment</h3>
+                    <p>Pay directly to our service provider after completion of service</p>
+                    <button class="btn btn-primary">Choose Cash</button>
+                </div>
+
+                <!-- UPI Payment -->
+                <div class="payment-method" onclick="selectPayment('upi')">
+                    <span class="payment-icon">📱</span>
+                    <h3>UPI Payment</h3>
+                    <p>Pay instantly using UPI apps like Google Pay, PhonePe, or PayTM</p>
+                    <button class="btn btn-primary">Choose UPI</button>
+                </div>
+
+                <!-- Credit/Debit Card -->
+                <div class="payment-method" onclick="selectPayment('card')">
+                    <span class="payment-icon">💳</span>
+                    <h3>Credit/Debit Card</h3>
+                    <p>Pay securely using your credit or debit card</p>
+                    <button class="btn btn-primary">Choose Card</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Notice -->
+        <div class="card fade-in" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+            <h3 style="color: #1976d2; margin-bottom: 15px;">🔒 Secure Payment Guarantee</h3>
+            <ul style="color: #333; line-height: 1.8;">
+                <li>All transactions are encrypted and secure</li>
+                <li>Your payment information is never stored</li>
+                <li>24/7 customer support available</li>
+                <li>Full refund if service is not completed</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function selectPayment(method) {
+            // Redirect to payment detail page
+            window.location.href = `/payment_detail/${method}`;
+        }
+
+        // Add animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Vehicle Assistance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-bg">
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand">🚗 Vehicle Assistance</a>
+            <ul class="navbar-nav">
+                <li><a href="/admin_dashboard" class="nav-link">Dashboard</a></li>
+                <li><a href="/provider_dashboard" class="nav-link">Service Providers</a></li>
+                <li><a href="/logout" class="nav-link">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>🛠️ Admin Dashboard</h1>
+            <p>Manage all vehicle assistance requests and service providers</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div class="card fade-in">
+                <h3 style="color: #667eea; margin-bottom: 10px;">📋 Total Requests</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: #333;">{{ data|length }}</p>
+            </div>
+            <div class="card fade-in">
+                <h3 style="color: #ffeaa7; margin-bottom: 10px;">⏳ Pending</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: #333;">
+                    {{ data|selectattr('status', 'equalto', 'Pending')|list|length }}
+                </p>
+            </div>
+            <div class="card fade-in">
+                <h3 style="color: #55efc4; margin-bottom: 10px;">✅ Completed</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: #333;">
+                    {{ data|selectattr('status', 'equalto', 'Completed')|list|length }}
+                </p>
+            </div>
+            <div class="card fade-in">
+                <h3 style="color: #74b9ff; margin-bottom: 10px;">💰 Total Revenue</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: #333;">
+                    ₹{{ data|selectattr('status', 'equalto', 'Completed')|map(attribute='cost')|sum }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="card fade-in">
+            <h2 style="margin-bottom: 20px; color: #333;">All Service Requests</h2>
+            
+            {% if data %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Problem</th>
+                            <th>Location</th>
+                            <th>Cost</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for request in data %}
+                        <tr>
+                            <td><strong>#{{ request.id }}</strong></td>
+                            <td>{{ request.username }}</td>
+                            <td>{{ request.vehicle_number }}</td>
+                            <td>{{ request.problem }}</td>
+                            <td>
+                                <a href="https://maps.google.com/?q={{ request.coordinates }}" target="_blank" 
+                                   style="color: #667eea; text-decoration: none;" title="View on Map">
+                                    📍 {{ request.location[:30] }}{% if request.location|length > 30 %}...{% endif %}
+                                </a>
+                            </td>
+                            <td><strong>₹{{ request.cost }}</strong></td>
+                            <td>
+                                {% if request.status == 'Pending' %}
+                                <span class="status-badge status-pending">Pending</span>
+                                {% elif request.status == 'In Progress' %}
+                                <span class="status-badge status-progress">In Progress</span>
+                                {% elif request.status == 'Completed' %}
+                                <span class="status-badge status-completed">Completed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <a href="https://maps.google.com/?q={{ request.coordinates }}" target="_blank" 
+                                       class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">
+                                        📍 Map
+                                    </a>
+                                    
+                                    {% if request.status != 'Completed' %}
+                                    <form method="POST" action="/finish" style="display: inline;">
+                                        <input type="hidden" name="id" value="{{ request.id }}">
+                                        <button type="submit" class="btn btn-success" style="padding: 6px 12px; font-size: 12px;">
+                                            ✅ Complete
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    <form method="POST" action="/delete_request" style="display: inline;">
+                                        <input type="hidden" name="id" value="{{ request.id }}">
+                                        <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" 
+                                                onclick="return confirm('Are you sure you want to delete this request?')">
+                                            🗑️ Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #666;">
+                <h3>No service requests found</h3>
+                <p>There are currently no vehicle assistance requests in the system.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px;">
+            <div class="card fade-in" style="text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">📊 Analytics</h3>
+                <p style="color: #666; margin-bottom: 20px;">View detailed analytics and reports</p>
+                <button class="btn btn-secondary">View Analytics</button>
+            </div>
+            <div class="card fade-in" style="text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">👥 Manage Users</h3>
+                <p style="color: #666; margin-bottom: 20px;">Manage customers and service providers</p>
+                <button class="btn btn-secondary">Manage Users</button>
+            </div>
+            <div class="card fade-in" style="text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">📈 Reports</h3>
+                <p style="color: #666; margin-bottom: 20px;">Generate and download reports</p>
+                <button class="btn btn-secondary">Generate Reports</button>
+            </div>
+            <div class="card fade-in" style="text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">⚙️ Settings</h3>
+                <p style="color: #666; margin-bottom: 20px;">Configure system settings</p>
+                <button class="btn btn-secondary">Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                    }
+                });
+            });
+
+            document.querySelectorAll('.card').forEach(card => {
+                observer.observe(card);
+            });
+
+            // Auto-refresh every 30 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

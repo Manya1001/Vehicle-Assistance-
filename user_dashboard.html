@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Vehicle Assistance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-bg">
+
+<div class="container">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">🚗 Vehicle Assistance</a>
+        <ul class="navbar-nav">
+            <li><a href="/user_dashboard" class="nav-link">Dashboard</a></li>
+            <li><a href="/status" class="nav-link">My Requests</a></li>
+            <li><a href="/logout" class="nav-link">Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Welcome to Vehicle Assistance</h1>
+        <p>Request help for your vehicle emergencies</p>
+    </div>
+
+    <!-- Payment Alert -->
+    <div id="paymentAlert" style="display: none;" class="alert alert-warning">
+        <strong>⚠️ Payment Required:</strong> You have a completed service waiting for payment. 
+        <button onclick="goToPayment()" class="btn btn-primary" style="margin-left: 10px; padding: 8px 16px;">Pay Now</button>
+    </div>
+
+    <!-- Main Content -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <!-- Request Form -->
+        <div class="card fade-in">
+            <h2 style="margin-bottom: 20px; color: #333;">🚨 Send Request</h2>
+            
+            <form method="POST" action="/request">
+                <input type="hidden" name="location" id="loc">
+                
+                <div class="form-group">
+                    <button type="button" onclick="getLocation()" class="btn btn-primary" style="width: 100%;">
+                        📍 Get My Current Location
+                    </button>
+                    <p id="msg" style="margin-top: 10px; color: #667eea;"></p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Vehicle Type</label>
+                    <select name="vehicle_type" class="form-control" required>
+                        <option value="Bike">🏍️ Bike</option>
+                        <option value="Car">🚗 Car</option>
+                        <option value="Truck">🚚 Truck</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Vehicle Number</label>
+                    <input name="vehicle_number" class="form-control" placeholder="Enter vehicle number" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Problem Type</label>
+                    <select name="problem" class="form-control" required onchange="updateDescription(this.value)">
+                        <option value="">Select Problem</option>
+                        <option value="🚨 Engine Stopped">🚨 Engine Stopped - ₹3000</option>
+                        <option value="🛞 Tyre Burst">🛞 Tyre Burst - ₹800</option>
+                        <option value="❌ Brake Failure">❌ Brake Failure - ₹2500</option>
+                        <option value="🔥 Overheating">🔥 Overheating - ₹1800</option>
+                        <option value="🔋 Battery Dead">🔋 Battery Dead - ₹2000</option>
+                        <option value="⚙️ Gear Issue">⚙️ Gear Issue - ₹3500</option>
+                        <option value="🛢️ Oil Leakage">🛢️ Oil Leakage - ₹1200</option>
+                        <option value="⛽ Fuel Suddenly Empty">⛽ Fuel Empty - ₹300</option>
+                        <option value="🔌 Electrical Failure">🔌 Electrical Failure - ₹1500</option>
+                        <option value="🛞 Steering Problem">🛞 Steering Problem - ₹2000</option>
+                        <option value="Other">🔧 Other Problem - Custom Quote</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="descriptionGroup" style="display: none;">
+                    <label class="form-label">Problem Description</label>
+                    <textarea name="problem_description" class="form-control" rows="3" 
+                              placeholder="Please describe your vehicle problem in detail..." 
+                              id="problemDescription"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-warning">
+                    🚨 Send Request
+                </button>
+            </form>
+        </div>
+
+        <!-- Status & Quick Actions -->
+        <div>
+            <!-- Quick Status -->
+            <div class="card fade-in">
+                <h3 style="color: #333; margin-bottom: 15px;">📊 Quick Status</h3>
+                <div id="quickStatus" style="text-align: center; padding: 20px;">
+                    <div class="loading"></div>
+                    <p style="margin-top: 10px; color: #666;">Loading status...</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card fade-in">
+                <h3 style="color: #333; margin-bottom: 15px;">⚡ Quick Actions</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <button onclick="window.location.href='/status'" class="btn btn-secondary" style="padding: 15px;">
+                        📋 My Requests
+                    </button>
+                    <button onclick="window.location.href='/payment_methods'" class="btn btn-secondary" style="padding: 15px;">
+                        💳 Make Payment
+                    </button>
+                    <button onclick="callEmergency()" class="btn btn-danger" style="padding: 15px;">
+                        📞 Emergency Call
+                    </button>
+                    <button onclick="openChat()" class="btn btn-success" style="padding: 15px;">
+                        � Live Chat
+                    </button>
+                </div>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="card fade-in">
+                <h3 style="color: #333; margin-bottom: 15px;">🆘 Emergency Contacts</h3>
+                <div style="line-height: 1.8;">
+                    <p><strong>� 24/7 Helpline:</strong> 1800-VEHICLE</p>
+                    <p><strong>💬 WhatsApp:</strong> +91 98765 43210</p>
+                    <p><strong>📧 Email:</strong> emergency@vehicleassist.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card fade-in">
+        <h3 style="color: #333; margin-bottom: 20px;">� Recent Activity</h3>
+        <div id="recentActivity" style="text-align: center; padding: 20px; color: #666;">
+            Loading your recent requests...
+        </div>
+    </div>
+</div>
+
+<script>
+// Location functionality
+function getLocation() {
+    if (!navigator.geolocation) {
+        document.getElementById("msg").innerHTML = "❌ Your browser does not support location.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+            let loc = lat + "," + lng;
+            document.getElementById("loc").value = loc;
+            document.getElementById("msg").innerHTML = "✅ Location captured successfully!";
+            document.getElementById("msg").style.color = "#28a745";
+        },
+        function(error) {
+            document.getElementById("msg").innerHTML = "❌ Please allow location access!";
+            document.getElementById("msg").style.color = "#dc3545";
+        }
+    );
+}
+
+// Check payment status on page load
+document.addEventListener('DOMContentLoaded', function() {
+    checkPaymentStatus();
+    loadRecentActivity();
+    
+    // Add animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in');
+            }
+        });
+    });
+
+    document.querySelectorAll('.card').forEach(card => {
+        observer.observe(card);
+    });
+});
+
+// Check if user has pending payments
+function checkPaymentStatus() {
+    fetch('/check_payment_status')
+        .then(response => response.json())
+        .then(data => {
+            if (data.show) {
+                document.getElementById('paymentAlert').style.display = 'block';
+                updateQuickStatus('Payment Required', `Amount: ₹${data.amount}`, 'warning');
+            } else {
+                updateQuickStatus('No Pending Payments', 'All services are up to date', 'success');
+            }
+        })
+        .catch(error => {
+            updateQuickStatus('Status Unknown', 'Unable to fetch status', 'danger');
+        });
+}
+
+// Update quick status display
+function updateQuickStatus(title, message, type) {
+    const statusDiv = document.getElementById('quickStatus');
+    let bgColor = type === 'warning' ? '#fff3cd' : type === 'success' ? '#d4edda' : '#f8d7da';
+    let textColor = type === 'warning' ? '#856404' : type === 'success' ? '#155724' : '#721c24';
+    
+    statusDiv.innerHTML = `
+        <div style="background: ${bgColor}; padding: 20px; border-radius: 15px; color: ${textColor};">
+            <h4 style="margin-bottom: 10px;">${title}</h4>
+            <p style="margin: 0;">${message}</p>
+        </div>
+    `;
+}
+
+// Load recent activity
+function loadRecentActivity() {
+    fetch('/status')
+        .then(response => response.text())
+        .then(html => {
+            // For now, show a placeholder
+            document.getElementById('recentActivity').innerHTML = `
+                <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                    <p style="color: #666; margin-bottom: 15px;">Your recent service requests will appear here.</p>
+                    <a href="/status" class="btn btn-primary">View All Requests</a>
+                </div>
+            `;
+        })
+        .catch(error => {
+            document.getElementById('recentActivity').innerHTML = 
+                '<p style="color: #dc3545;">Unable to load recent activity.</p>';
+        });
+}
+
+// Quick action functions
+function callEmergency() {
+    if (confirm('Call 1800-VEHICLE for emergency assistance?')) {
+        window.location.href = 'tel:1800834253';
+    }
+}
+
+function openChat() {
+    alert('Live chat feature coming soon! Please call our helpline for immediate assistance.');
+}
+
+// Show/hide description box based on problem selection
+function updateDescription(problemValue) {
+    const descriptionGroup = document.getElementById('descriptionGroup');
+    const problemDescription = document.getElementById('problemDescription');
+    
+    if (problemValue === 'Other') {
+        descriptionGroup.style.display = 'block';
+        problemDescription.required = true;
+    } else {
+        descriptionGroup.style.display = 'none';
+        problemDescription.required = false;
+        problemDescription.value = '';
+    }
+}
+
+// Navigate to payment methods
+function goToPayment() {
+    window.location.href = '/payment_methods';
+}
+</script>
+
+</body>
+</html>

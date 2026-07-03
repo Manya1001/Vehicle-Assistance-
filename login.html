@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* 🔥 Background */
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)),
+                url('https://images.unsplash.com/photo-1503376780353-7e6692767b70');
+
+    background-size: cover;
+    background-position: center;
+}
+
+/* 💎 Glass Box */
+.container {
+    width: 360px;
+    padding: 30px;
+    border-radius: 15px;
+
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    text-align: center;
+    color: white;
+}
+
+/* Title */
+h2 {
+    margin-bottom: 20px;
+    color: #ff914d;
+}
+
+/* Inputs */
+input, select {
+   width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+/* 👇 THIS FIXES DROPDOWN TEXT */
+select option {
+    background: black;
+    color: white;
+}
+
+/* Placeholder */
+input::placeholder {
+    color: #ddd;
+}
+
+/* 🔘 Buttons */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: linear-gradient(45deg, #ff4d4d, #ff914d);
+    color: rgb(0, 0, 0);
+    font-weight: bold;
+    font-size: 15px;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* Hover */
+button:hover {
+    transform: scale(1.05);
+    background: linear-gradient(45deg, #ff914d, #ff4d4d);
+}
+
+/* Message */
+.msg {
+    color: #ff4d4d;
+    margin-top: 10px;
+}
+
+/* Flash Message */
+.flash-message {
+    color: #4caf50;
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* Link */
+a {
+    color: #ffa500;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Footer */
+.footer {
+    margin-top: 15px;
+    font-size: 14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🚗 Vehicle Breakdown</h2>
+
+    <form method="POST">
+
+        <input name="username" placeholder="Username" required>
+
+        <input type="password" name="password" placeholder="Password" required>
+
+        <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="user">User</option>
+            <option value="service_provider">Service Provider</option>
+        </select>
+
+        <button>🔐 Login</button>
+
+    </form>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="flash-message">{{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+{% if msg %}
+    <div class="msg">{{msg}}</div>
+{% endif %}
+
+<div class="footer">
+    New user? <a href="/register">Register here</a> | 
+    <a href="/register_provider">Register as Service Provider</a>
+</div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<style>
+body {
+    background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.95)),
+                url('https://images.unsplash.com/photo-1493238792000-8113da705763');
+    background-size: cover;
+    background-position: center;
+    color: white;
+}
+.box {
+    width: 350px;
+    margin: 100px auto;
+    background: rgba(0,0,0,0.85);
+    padding: 25px;
+    border-radius: 12px;
+
+}
+input, select, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+}
+button {
+    background: orange;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>🚗 Register</h2>
+
+<form method="POST">
+    <input name="username" placeholder="Username" required>
+    <input name="email" placeholder="Email" required>
+    <input type="password" name="password" placeholder="Password" required>
+
+    <select name="role">
+        <option value="user">User</option>
+        <option value="service_provider">Service Provider</option>
+    </select>
+
+    <button>Register</button>
+</form>
+
+<p style="color:red;">{{msg}}</p>
+
+<a href="/login" style="color:yellow;">Login</a>
+</div>
+
+</body>
+</html>
